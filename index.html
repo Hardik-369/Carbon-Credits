@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worldwide Carbon Credit Calculator</title>
+    <meta name="description" content="Calculate your carbon footprint and buy carbon credits to offset your emissions. Make a positive environmental impact today with our easy-to-use calculator.">
+    <meta property="og:title" content="Worldwide Carbon Credit Calculator">
+    <meta property="og:description" content="Calculate your carbon footprint and buy carbon credits to offset your emissions. Make a positive environmental impact today with our easy-to-use calculator.">
+    <meta property="og:type" content="website">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#22c55e',
+                        secondary: '#16a34a',
+                        dark: '#111827',
+                        light: '#f9fafb'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-dark min-h-screen flex">
+    <!-- Sidebar Navigation -->
+    <aside class="hidden md:block w-20 lg:w-64 bg-white shadow-md fixed h-full z-10 transition-all duration-300">
+        <div class="p-5 border-b border-gray-200">
+            <div class="flex items-center">
+                <div class="bg-primary w-10 h-10 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-leaf text-white text-xl"></i>
+                </div>
+                <span class="hidden lg:inline-block ml-3 text-xl font-bold text-dark">CarbonCalc</span>
+            </div>
+        </div>
+        <nav class="mt-6">
+            <ul>
+                <li>
+                    <a href="#" class="flex items-center px-5 py-3 text-gray-600 hover:bg-gray-50 hover:text-dark transition nav-link" data-target="dashboard">
+                        <i class="fas fa-home text-lg"></i>
+                        <span class="hidden lg:inline-block ml-4 font-medium">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center px-5 py-3 text-gray-600 hover:bg-gray-50 hover:text-dark transition nav-link" data-target="calculator">
+                        <i class="fas fa-calculator text-lg"></i>
+                        <span class="hidden lg:inline-block ml-4 font-medium">Calculator</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center px-5 py-3 text-primary bg-green-50 border-l-4 border-primary nav-link" data-target="analytics">
+                        <i class="fas fa-chart-line text-lg"></i>
+                        <span class="hidden lg:inline-block ml-4 font-medium">Analytics</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center px-5 py-3 text-gray-600 hover:bg-gray-50 hover:text-dark transition nav-link" data-target="history">
+                        <i class="fas fa-history text-lg"></i>
+                        <span class="hidden lg:inline-block ml-4 font-medium">History</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center px-5 py-3 text-gray-600 hover:bg-gray-50 hover:text-dark transition nav-link" data-target="settings">
+                        <i class="fas fa-cog text-lg"></i>
+                        <span class="hidden lg:inline-block ml-4 font-medium">Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div class="absolute bottom-0 w-full p-4 border-t border-gray-200">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="bg-gray-200 border-2 border-dashed rounded-xl w-10 h-10"></div>
+                    <div class="hidden lg:block ml-3">
+                        <p class="text-sm font-medium text-dark" id="sidebarUserName">User</p>
+                        <p class="text-xs text-gray-500">Free Account</p>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="hidden lg:block text-gray-500 hover:text-red-500">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mobile Navigation -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white shadow-lg z-10">
+        <div class="flex justify-around py-2">
+            <a href="#" class="flex flex-col items-center text-gray-500 nav-link" data-target="dashboard">
+                <i class="fas fa-home text-xl"></i>
+                <span class="text-xs mt-1">Home</span>
+            </a>
+            <a href="#" class="flex flex-col items-center text-gray-500 nav-link" data-target="calculator">
+                <i class="fas fa-calculator text-xl"></i>
+                <span class="text-xs mt-1">Calc</span>
+            </a>
+            <a href="#" class="flex flex-col items-center text-primary nav-link" data-target="analytics">
+                <i class="fas fa-chart-line text-xl"></i>
+                <span class="text-xs mt-1">Stats</span>
+            </a>
+            <a href="#" class="flex flex-col items-center text-gray-500 nav-link" data-target="history">
+                <i class="fas fa-history text-xl"></i>
+                <span class="text-xs mt-1">History</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 md:ml-20 lg:ml-64 pb-16 md:pb-0">
+        <!-- Header -->
+        <header class="bg-white shadow-sm">
+            <div class="flex items-center justify-between p-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-dark" id="pageTitle">Analytics</h1>
+                    <p class="text-gray-500 text-sm" id="headerDate">Today is </p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="bg-primary hover:bg-secondary text-white py-2 px-4 rounded-lg text-sm font-medium transition duration-300">
+                        Buy Credits
+                    </button>
+                    <div class="relative">
+                        <button class="text-gray-500 hover:text-dark">
+                            <i class="fas fa-bell text-xl"></i>
+                        </button>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">3</span>
+                    </div>
+                    <button id="mobileLogoutBtn" class="md:hidden text-gray-500 hover:text-red-500">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                    <div class="flex items-center">
+                        <div class="bg-gray-200 border-2 border-dashed rounded-xl w-8 h-8"></div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content Sections -->
+        <div class="p-4 md:p-6">
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="hidden">
+                <!-- Summary Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Total Emissions Card -->
+                    <div class="bg-white rounded-xl shadow-sm border-l-4 border-primary p-6 hover:shadow-md transition duration-300">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-500 text-sm">Total Emissions</p>
+                                <h3 class="text-2xl font-bold text-dark mt-1" id="totalEmissions">0.00</h3>
+                                <p class="text-gray-500 text-sm mt-1">tonnes CO₂e</p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <i class="fas fa-cloud text-primary text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-primary h-2 rounded-full" style="width: 45%"></div>
+                            </div>
+                            <p class="text-gray-500 text-xs mt-2">+2.5% from last month</p>
+                        </div>
+                    </div>
+
+                    <!-- Carbon Credits Needed Card -->
+                    <div class="bg-white rounded-xl shadow-sm border-l-4 border-primary p-6 hover:shadow-md transition duration-300">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-500 text-sm">Credits Needed</p>
+                                <h3 class="text-2xl font-bold text-dark mt-1" id="creditsNeeded">0.00</h3>
+                                <p class="text-gray-500 text-sm mt-1">carbon credits</p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <i class="fas fa-ticket-alt text-primary text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-primary h-2 rounded-full" style="width: 65%"></div>
+                            </div>
+                            <p class="text-gray-500 text-xs mt-2">Offset 65% of emissions</p>
+                        </div>
+                    </div>
+
+                    <!-- Offset Progress Card -->
+                    <div class="bg-white rounded-xl shadow-sm border-l-4 border-primary p-6 hover:shadow-md transition duration-300">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-gray-500 text-sm">Offset Progress</p>
+                                <h3 class="text-2xl font-bold text-dark mt-1">65%</h3>
+                                <p class="text-gray-500 text-sm mt-1">of total emissions</p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-lg">
+                                <i class="fas fa-percentage text-primary text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-primary h-2 rounded-full" style="width: 65%"></div>
+                            </div>
+                            <p class="text-gray-500 text-xs mt-2">150 credits purchased</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Action Card -->
+                    <div class="bg-gradient-to-r from-primary to-secondary rounded-xl shadow-sm p-6 text-white hover:shadow-md transition duration-300 cursor-pointer">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-green-100 text-sm">Quick Action</p>
+                                <h3 class="text-xl font-bold mt-1">Buy Credits</h3>
+                                <p class="text-green-100 text-sm mt-1">Offset your footprint</p>
+                            </div>
+                            <div class="bg-white bg-opacity-20 p-3 rounded-lg">
+                                <i class="fas fa-shopping-cart text-xl"></i>
+                            </div>
+                        </div>
+                        <button class="mt-6 w-full bg-white text-primary py-2 rounded-lg font-medium text-sm">
+                            Purchase Now
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- Emissions Breakdown Chart -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-lg font-bold text-dark">Emissions Breakdown</h2>
+                            <div class="flex space-x-2">
+                                <button class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 py-1 px-2 rounded transition">Monthly</button>
+                                <button class="text-xs bg-primary text-white py-1 px-2 rounded">Yearly</button>
+                            </div>
+                        </div>
+                        <div class="relative h-80">
+                            <canvas id="dashboardPieChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Emissions Trend Chart -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-lg font-bold text-dark">Emissions Trend</h2>
+                            <div class="flex space-x-2">
+                                <button class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 py-1 px-2 rounded transition">Weekly</button>
+                                <button class="text-xs bg-primary text-white py-1 px-2 rounded">Monthly</button>
+                            </div>
+                        </div>
+                        <div class="relative h-80">
+                            <canvas id="dashboardLineChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Recommendations Panel -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h2 class="text-lg font-bold text-dark mb-6">Recommendations</h2>
+                        <div class="space-y-4">
+                            <div class="flex items-start p-4 border border-gray-200 rounded-lg hover:border-primary transition duration-300">
+                                <div class="bg-green-100 p-2 rounded-lg mr-4">
+                                    <i class="fas fa-solar-panel text-primary"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium text-dark">Switch to Renewable Energy</h3>
+                                    <p class="text-gray-600 text-sm mt-1">Install solar panels or choose a green energy provider to reduce your electricity emissions.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start p-4 border border-gray-200 rounded-lg hover:border-primary transition duration-300">
+                                <div class="bg-green-100 p-2 rounded-lg mr-4">
+                                    <i class="fas fa-bus text-primary"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium text-dark">Use Public Transportation</h3>
+                                    <p class="text-gray-600 text-sm mt-1">Reduce transport emissions by using buses, trains, or carpooling for your daily commute.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start p-4 border border-gray-200 rounded-lg hover:border-primary transition duration-300">
+                                <div class="bg-green-100 p-2 rounded-lg mr-4">
+                                    <i class="fas fa-utensils text-primary"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-medium text-dark">Adopt a Plant-Based Diet</h3>
+                                    <p class="text-gray-600 text-sm mt-1">Reduce food-related emissions by incorporating more plant-based meals into your diet.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- History Table -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-lg font-bold text-dark">Calculation History</h2>
+                            <button class="text-primary text-sm font-medium nav-link" data-target="history">
+                                View All
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead>
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Emissions</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Credits</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboardHistoryTableBody" class="bg-white divide-y divide-gray-200">
+                                    <tr>
+                                        <td colspan="4" class="px-4 py-8 text-center text-gray-500">
+                                            No calculation history available
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section id="analytics-section">
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center">
+                            <div class="bg-green-100 p-3 rounded-lg mr-4">
+                                <i class="fas fa-cloud text-primary text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-sm">Total Emissions This Year</p>
+                                <h3 class="text-2xl font-bold text-dark mt-1" id="yearlyEmissions">0.00</h3>
+                                <p class="text-gray-500 text-sm">tonnes CO₂e</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center">
+                            <div class="bg-green-100 p-3 rounded-lg mr-4">
+                                <i class="fas fa-ticket-alt text-primary text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-sm">Credits Offset</p>
+                                <h3 class="text-2xl font-bold text-dark mt-1" id="offsetCredits">0</h3>
+                                <p class="text-gray-500 text-sm">carbon credits</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center">
+                            <div class="bg-green-100 p-3 rounded-lg mr-4">
+                                <i class="fas fa-percentage text-primary text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 text-sm">% Neutrality Achieved</p>
+                                <h3 class="text-2xl font-bold text-dark mt-1" id="neutralityPercentage">0%</h3>
+                                <p class="text-gray-500 text-sm">of total emissions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- Emissions Trend Chart -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-lg font-bold text-dark">Emissions Trend</h2>
+                            <div class="flex space-x-2">
+                                <button class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 py-1 px-2 rounded transition">Weekly</button>
+                                <button class="text-xs bg-primary text-white py-1 px-2 rounded">Monthly</button>
+                            </div>
+                        </div>
+                        <div class="relative h-80">
+                            <canvas id="analyticsLineChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Category Comparison Chart -->
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h2 class="text-lg font-bold text-dark mb-6">Category Comparison</h2>
+                        <div class="relative h-80">
+                            <canvas id="analyticsBarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Credits vs Emissions Chart -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-8">
+                    <h2 class="text-lg font-bold text-dark mb-6">Credits Purchased vs Remaining Emissions</h2>
+                    <div class="relative h-80">
+                        <canvas id="analyticsDoughnutChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History Section -->
+            <section id="history-section" class="hidden">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-lg font-bold text-dark">Calculation History</h2>
+                        <div class="flex space-x-3">
+                            <button id="exportJsonBtn" class="bg-primary hover:bg-secondary text-white py-2 px-4 rounded-lg text-sm font-medium transition duration-300">
+                                <i class="fas fa-file-export mr-2"></i>Export JSON
+                            </button>
+                            <button id="exportCsvBtn" class="bg-primary hover:bg-secondary text-white py-2 px-4 rounded-lg text-sm font-medium transition duration-300">
+                                <i class="fas fa-file-csv mr-2"></i>Export CSV
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer" data-sort="date">
+                                        Date <i class="fas fa-sort ml-1"></i>
+                                    </th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer" data-sort="emissions">
+                                        Total Emissions <i class="fas fa-sort ml-1"></i>
+                                    </th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer" data-sort="credits">
+                                        Credits Needed <i class="fas fa-sort ml-1"></i>
+                                    </th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Credits Purchased
+                                    </th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Status
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody" class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td colspan="5" class="px-4 py-8 text-center text-gray-500">
+                                        No calculation history available
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings-section" class="hidden">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h2 class="text-lg font-bold text-dark mb-6">Settings</h2>
+                    
+                    <!-- Profile Settings -->
+                    <div class="border-b border-gray-200 pb-6 mb-6">
+                        <h3 class="text-md font-semibold text-dark mb-4">Profile Settings</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="settingsName" class="block text-gray-700 mb-2">Full Name</label>
+                                <input type="text" id="settingsName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                            </div>
+                            <div>
+                                <label for="settingsEmail" class="block text-gray-700 mb-2">Email</label>
+                                <input type="email" id="settingsEmail" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- App Preferences -->
+                    <div class="border-b border-gray-200 pb-6 mb-6">
+                        <h3 class="text-md font-semibold text-dark mb-4">App Preferences</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-gray-700 mb-2">Theme</label>
+                                <div class="flex items-center">
+                                    <div class="relative inline-block w-12 mr-2 align-middle select-none">
+                                        <input type="checkbox" name="themeToggle" id="themeToggle" class="sr-only">
+                                        <label for="themeToggle" class="block h-6 w-12 rounded-full bg-gray-300 cursor-pointer"></label>
+                                        <span class="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform duration-200 ease-in-out"></span>
+                                    </div>
+                                    <span class="text-gray-700">Dark Mode</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 mb-2">Units</label>
+                                <div class="flex space-x-4">
+                                    <label class="inline-flex items-center">
+                                        <input type="radio" class="form-radio text-primary" name="units" value="metric" checked>
+                                        <span class="ml-2">Metric</span>
+                                    </label>
+                                    <label class="inline-flex items-center">
+                                        <input type="radio" class="form-radio text-primary" name="units" value="imperial">
+                                        <span class="ml-2">Imperial</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Credit Settings -->
+                    <div class="border-b border-gray-200 pb-6 mb-6">
+                        <h3 class="text-md font-semibold text-dark mb-4">Credit Settings</h3>
+                        <div>
+                            <label for="creditPrice" class="block text-gray-700 mb-2">Price per Carbon Credit ($)</label>
+                            <input type="number" id="creditPrice" min="0" step="0.01" value="10.00" class="w-full md:w-1/2 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                    </div>
+                    
+                    <!-- Save Button -->
+                    <div class="flex justify-end">
+                        <button id="saveSettingsBtn" class="bg-primary hover:bg-secondary text-white py-2 px-6 rounded-lg font-medium transition duration-300">
+                            Save Changes
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-4 right-4 bg-green-500 text-white py-3 px-5 rounded-lg shadow-lg z-50 transition duration-300">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle text-xl mr-3"></i>
+            <span id="toastMessage">Settings saved successfully!</span>
+        </div>
+    </div>
+
+    <!-- Logout Toast Notification -->
+    <div id="logoutToast" class="hidden fixed top-4 right-4 bg-red-500 text-white py-3 px-5 rounded-lg shadow-lg z-50 transition duration-300">
+        <div class="flex items-center">
+            <i class="fas fa-sign-out-alt text-xl mr-3"></i>
+            <span id="logoutToastMessage">You have been logged out.</span>
+        </div>
+    </div>
+
+    <!-- Homepage Section -->
+    <section id="homepage" class="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-green-50 to-white fixed inset-0 z-20">
+        <div class="max-w-4xl text-center">
+            <div class="mb-8">
+                <div class="bg-primary w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-leaf text-white text-4xl"></i>
+                </div>
+                <h1 class="text-4xl md:text-6xl font-bold mb-6 text-dark">Worldwide Carbon Credit Calculator</h1>
+                <p class="text-lg md:text-xl mb-8 text-gray-700 max-w-2xl mx-auto">
+                    Calculate your carbon footprint and buy carbon credits to offset your emissions. 
+                    Make a positive environmental impact today with our easy-to-use calculator designed for individuals and businesses worldwide.
+                </p>
+                <button id="startCalculator" class="bg-primary hover:bg-secondary text-white font-bold py-3 px-8 rounded-lg text-lg transition duration-300 transform hover:scale-105 shadow-lg">
+                    Get Started
+                </button>
+            </div>
+            <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <div class="bg-green-100 w-12 h-12 rounded-lg flex items-center justify-center mb-4 mx-auto">
+                        <i class="fas fa-calculator text-primary text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">Calculate Footprint</h3>
+                    <p class="text-gray-600 text-sm">Measure your carbon emissions from transport, energy, food, and waste.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <div class="bg-green-100 w-12 h-12 rounded-lg flex items-center justify-center mb-4 mx-auto">
+                        <i class="fas fa-ticket-alt text-primary text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">Buy Credits</h3>
+                    <p class="text-gray-600 text-sm">Offset your emissions by purchasing verified carbon credits.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <div class="bg-green-100 w-12 h-12 rounded-lg flex items-center justify-center mb-4 mx-auto">
+                        <i class="fas fa-chart-line text-primary text-xl"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">Track Progress</h3>
+                    <p class="text-gray-600 text-sm">Monitor your emissions reduction and offset achievements.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Confirmation Form Modal -->
+    <div id="confirmationModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-30">
+        <div class="bg-white rounded-xl shadow-2xl p-6 md:p-8 max-w-md w-full transform transition-all duration-300 scale-95 opacity-0" id="modalContent">
+            <div class="text-center mb-6">
+                <div class="bg-primary w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-user-plus text-white text-2xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-dark">Get Started</h2>
+                <p class="text-gray-600 mt-2">Enter your details to begin calculating your carbon footprint</p>
+            </div>
+            <form id="userForm" class="space-y-4">
+                <div>
+                    <label for="fullName" class="block text-gray-700 mb-2">Full Name</label>
+                    <input type="text" id="fullName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+                <div>
+                    <label for="country" class="block text-gray-700 mb-2">Country</label>
+                    <select id="country" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                        <option value="">Select your country</option>
+                        <option value="USA">United States</option>
+                        <option value="UK">United Kingdom</option>
+                        <option value="Canada">Canada</option>
+                        <option value="Germany">Germany</option>
+                        <option value="Australia">Australia</option>
+                        <option value="Japan">Japan</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="email" class="block text-gray-700 mb-2">Email</label>
+                    <input type="email" id="email" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+                <div class="pt-4">
+                    <button type="submit" class="w-full bg-primary hover:bg-secondary text-white font-bold py-3 px-4 rounded-lg transition duration-300">
+                        Confirm
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Calculator Modal -->
+    <div id="calculatorModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-30">
+        <div class="bg-white rounded-xl shadow-2xl p-6 md:p-8 max-w-md w-full transform transition-all duration-300 scale-95 opacity-0" id="calculatorModalContent">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-dark">Calculate Your Footprint</h2>
+                <button id="closeCalculator" class="text-gray-500 hover:text-dark">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="calculatorForm" class="space-y-4">
+                <div>
+                    <label for="transport" class="block text-gray-700 mb-2">Transport (miles/year)</label>
+                    <input type="number" id="transport" min="0" value="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+                <div>
+                    <label for="electricity" class="block text-gray-700 mb-2">Electricity (kWh/month)</label>
+                    <input type="number" id="electricity" min="0" value="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+                <div>
+                    <label for="food" class="block text-gray-700 mb-2">Food Consumption (meals/week)</label>
+                    <input type="number" id="food" min="0" value="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+                <div>
+                    <label for="waste" class="block text-gray-700 mb-2">Waste (kg/week)</label>
+                    <input type="number" id="waste" min="0" value="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                </div>
+                <div class="pt-4">
+                    <button type="submit" class="w-full bg-primary hover:bg-secondary text-white font-bold py-3 px-4 rounded-lg transition duration-300">
+                        Calculate Carbon Footprint
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Emission factors (kg CO2 per unit)
+        const emissionFactors = {
+            transport: 0.404, // kg CO2 per mile
+            electricity: 0.92, // kg CO2 per kWh
+            food: 2.5, // kg CO2 per meal
+            waste: 1.2 // kg CO2 per kg of waste
+        };
+
+        // Conversion factor to carbon credits (1 credit = 1000 kg CO2)
+        const creditConversion = 1000;
+
+        // Conversion factor to tonnes
+        const kgToTonnes = 1000;
+
+        // DOM Elements
+        const homepage = document.getElementById('homepage');
+        const confirmationModal = document.getElementById('confirmationModal');
+        const calculatorModal = document.getElementById('calculatorModal');
+        const dashboard = document.querySelector('main');
+        const startCalculatorBtn = document.getElementById('startCalculator');
+        const userForm = document.getElementById('userForm');
+        const calculatorForm = document.getElementById('calculatorForm');
+        const modalContent = document.getElementById('modalContent');
+        const calculatorModalContent = document.getElementById('calculatorModalContent');
+        const closeCalculator = document.getElementById('closeCalculator');
+        const totalEmissionsEl = document.getElementById('totalEmissions');
+        const creditsNeededEl = document.getElementById('creditsNeeded');
+        const dashboardHistoryTableBody = document.getElementById('dashboardHistoryTableBody');
+        const sidebarUserName = document.getElementById('sidebarUserName');
+        const headerDate = document.getElementById('headerDate');
+        const pageTitle = document.getElementById('pageTitle');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const exportJsonBtn = document.getElementById('exportJsonBtn');
+        const exportCsvBtn = document.getElementById('exportCsvBtn');
+        const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+        const historyTableBody = document.getElementById('historyTableBody');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        // Chart instances
+        let dashboardPieChart, dashboardLineChart, analyticsLineChart, analyticsBarChart, analyticsDoughnutChart;
+
+        // Current sort state for history table
+        let currentSort = { column: 'date', direction: 'desc' };
+
+        // Event Listeners
+        startCalculatorBtn.addEventListener('click', showConfirmationForm);
+        userForm.addEventListener('submit', handleUserFormSubmit);
+        calculatorForm.addEventListener('submit', handleCalculatorSubmit);
+        closeCalculator.addEventListener('click', () => {
+            calculatorModal.classList.add('hidden');
+        });
+        exportJsonBtn.addEventListener('click', exportHistoryAsJson);
+        exportCsvBtn.addEventListener('click', exportHistoryAsCsv);
+        saveSettingsBtn.addEventListener('click', saveSettings);
+
+        // Navigation event listeners
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = this.getAttribute('data-target');
+                showSection(target);
+            });
+        });
+
+        // History table sorting
+        document.querySelectorAll('[data-sort]').forEach(header => {
+            header.addEventListener('click', function() {
+                const column = this.getAttribute('data-sort');
+                sortHistoryTable(column);
+            });
+        });
+
+        // Check if user data exists in localStorage
+        document.addEventListener('DOMContentLoaded', () => {
+            const userData = JSON.parse(localStorage.getItem('carbonUserData'));
+            if (userData) {
+                showDashboard(userData.name);
+                loadHistory();
+                updateDate();
+                loadSettings();
+            }
+            updateDate();
+        });
+
+        // Functions
+        function showConfirmationForm() {
+            homepage.classList.add('hidden');
+            confirmationModal.classList.remove('hidden');
+            
+            // Animate modal entrance
+            setTimeout(() => {
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function handleUserFormSubmit(e) {
+            e.preventDefault();
+            
+            const userData = {
+                name: document.getElementById('fullName').value,
+                country: document.getElementById('country').value,
+                email: document.getElementById('email').value,
+                timestamp: new Date().toISOString()
+            };
+            
+            localStorage.setItem('carbonUserData', JSON.stringify(userData));
+            
+            // Animate modal exit
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            setTimeout(() => {
+                confirmationModal.classList.add('hidden');
+                showDashboard(userData.name);
+                loadHistory();
+                updateDate();
+                loadSettings();
+            }, 300);
+        }
+
+        function showDashboard(userName) {
+            sidebarUserName.textContent = userName;
+            homepage.classList.add('hidden');
+            dashboard.classList.remove('hidden');
+            
+            // Initialize charts with default data
+            initializeCharts();
+        }
+
+        function showSection(sectionId) {
+            // Hide all sections
+            document.getElementById('dashboard-section').classList.add('hidden');
+            document.getElementById('analytics-section').classList.add('hidden');
+            document.getElementById('history-section').classList.add('hidden');
+            document.getElementById('settings-section').classList.add('hidden');
+
+            // Show the target section
+            document.getElementById(`${sectionId}-section`).classList.remove('hidden');
+
+            // Update page title
+            pageTitle.textContent = sectionId.charAt(0).toUpperCase() + sectionId.slice(1);
+        }
+
+        function initializeCharts() {
+            // Initialize dashboard pie chart
+            dashboardPieChart = new Chart(document.getElementById('dashboardPieChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['Transport', 'Electricity', 'Food', 'Waste'],
+                    datasets: [{
+                        data: [30, 20, 25, 25],
+                        backgroundColor: ['#22c55e', '#16a34a', '#34d399', '#6ee7b7']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Initialize dashboard line chart
+            dashboardLineChart = new Chart(document.getElementById('dashboardLineChart'), {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Emissions (tonnes CO₂e)',
+                        data: [1.2, 1.4, 1.3, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3],
+                        borderColor: '#22c55e',
+                        backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.raw} tonnes CO₂e`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Initialize analytics line chart
+            analyticsLineChart = new Chart(document.getElementById('analyticsLineChart'), {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Emissions (tonnes CO₂e)',
+                        data: [1.2, 1.4, 1.3, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3],
+                        borderColor: '#22c55e',
+                        backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.raw} tonnes CO₂e`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Initialize analytics bar chart
+            analyticsBarChart = new Chart(document.getElementById('analyticsBarChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Transport', 'Electricity', 'Food', 'Waste'],
+                    datasets: [{
+                        label: 'Emissions (tonnes CO₂e)',
+                        data: [30, 20, 25, 25],
+                        backgroundColor: ['#22c55e', '#16a34a', '#34d399', '#6ee7b7']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.raw} tonnes CO₂e`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Initialize analytics doughnut chart
+            analyticsDoughnutChart = new Chart(document.getElementById('analyticsDoughnutChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Credits Purchased', 'Remaining Emissions'],
+                    datasets: [{
+                        data: [150, 300],
+                        backgroundColor: ['#22c55e', '#16a34a']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.raw}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+
+
+        // Add logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', logoutUser);
+        document.getElementById('mobileLogoutBtn').addEventListener('click', logoutUser);
+
+        function logoutUser() {
+            // Clear user data from localStorage
+            localStorage.removeItem('carbonUserData');
+            localStorage.removeItem('carbonCalculationHistory');
+            localStorage.removeItem('appPreferences');
+            
+            // Show logout toast
+            document.getElementById('logoutToastMessage').textContent = 'You have been logged out.';
+            const logoutToast = document.getElementById('logoutToast');
+            logoutToast.classList.remove('hidden');
+            
+            // Animate toast entrance
+            setTimeout(() => {
+                logoutToast.classList.add('opacity-100', 'translate-x-0');
+            }, 10);
+            
+            // Redirect to homepage after a delay
+            setTimeout(() => {
+                logoutToast.classList.remove('opacity-100', 'translate-x-0');
+                setTimeout(() => {
+                    logoutToast.classList.add('hidden');
+                    document.querySelector('main').classList.add('hidden');
+                    document.getElementById('homepage').classList.remove('hidden');
+                }, 300);
+            }, 2000);
+        }
+
+        function updateDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            headerDate.textContent = `Today is ${now.toLocaleDateString('en-US', options)}`;
+        }
+
+        function handleCalculatorSubmit(e) {
+            e.preventDefault();
+            
+            // Get input values
+            const transport = parseFloat(document.getElementById('transport').value) || 0;
+            const electricity = parseFloat(document.getElementById('electricity').value) || 0;
+            const food = parseFloat(document.getElementById('food').value) || 0;
+            const waste = parseFloat(document.getElementById('waste').value) || 0;
+            
+            // Calculate emissions
+            const transportEmissions = transport * emissionFactors.transport;
+            const electricityEmissions = electricity * emissionFactors.electricity * 12; // Annualize monthly data
+            const foodEmissions = food * emissionFactors.food * 52; // Annualize weekly data
+            const wasteEmissions = waste * emissionFactors.waste * 52; // Annualize weekly data
+            
+            const totalEmissions = transportEmissions + electricityEmissions + foodEmissions + wasteEmissions;
+            const carbonCredits = totalEmissions / creditConversion;
+            
+            // Convert to tonnes
+            const totalEmissionsTonnes = totalEmissions / kgToTonnes;
+            
+            // Save to localStorage
+            const calculationData = {
+                timestamp: new Date().toISOString(),
+                inputs: { transport, electricity, food, waste },
+                emissions: {
+                    transport: transportEmissions,
+                    electricity: electricityEmissions,
+                    food: foodEmissions,
+                    waste: wasteEmissions,
+                    total: totalEmissions
+                },
+                carbonCredits: carbonCredits,
+                creditsPurchased: 0 // Default value
+            };
+            
+            saveCalculation(calculationData);
+            
+            // Update UI
+            totalEmissionsEl.textContent = totalEmissionsTonnes.toFixed(2);
+            creditsNeededEl.textContent = carbonCredits.toFixed(2);
+            
+            // Update charts
+            updateCharts(calculationData);
+            
+            // Load history
+            loadHistory();
+            
+            // Close modal
+            calculatorModal.classList.add('hidden');
+        }
+
+        function initializeCharts() {
+            // Initialize with default data
+            const defaultData = {
+                emissions: {
+                    transport: 2000,
+                    electricity: 1500,
+                    food: 1800,
+                    waste: 600,
+                    total: 5900
+                },
+                carbonCredits: 5.9
+            };
+            
+            updateCharts(defaultData);
+        }
+
+        function updateCharts(data) {
+            // Destroy existing charts if they exist
+            if (dashboardPieChart) dashboardPieChart.destroy();
+            if (dashboardLineChart) dashboardLineChart.destroy();
+            
+            // Dashboard Pie Chart
+            const pieCtx = document.getElementById('dashboardPieChart').getContext('2d');
+            dashboardPieChart = new Chart(pieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Transport', 'Electricity', 'Food', 'Waste'],
+                    datasets: [{
+                        data: [
+                            data.emissions.transport,
+                            data.emissions.electricity,
+                            data.emissions.food,
+                            data.emissions.waste
+                        ],
+                        backgroundColor: [
+                            '#22c55e',
+                            '#16a34a',
+                            '#15803d',
+                            '#166534'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                boxWidth: 12,
+                                padding: 15,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Dashboard Line Chart
+            const lineCtx = document.getElementById('dashboardLineChart').getContext('2d');
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const mockData = [];
+            
+            for (let i = 0; i < 12; i++) {
+                // Generate mock data with some variation
+                const baseValue = data.emissions.total / 1000; // Convert to tonnes
+                const variation = (Math.random() - 0.5) * 0.5; // +/- 25% variation
+                mockData.push(Math.max(0, baseValue + variation));
+            }
+            
+            dashboardLineChart = new Chart(lineCtx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'CO₂ Emissions (tonnes)',
+                        data: mockData,
+                        borderColor: '#22c55e',
+                        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                        borderWidth: 3,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointBorderColor: '#22c55e',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value + 't';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initializeAnalyticsCharts() {
+            // Destroy existing charts if they exist
+            if (analyticsLineChart) analyticsLineChart.destroy();
+            if (analyticsBarChart) analyticsBarChart.destroy();
+            if (analyticsDoughnutChart) analyticsDoughnutChart.destroy();
+            
+            // Analytics Line Chart
+            const lineCtx = document.getElementById('analyticsLineChart').getContext('2d');
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const mockData = [];
+            
+            for (let i = 0; i < 12; i++) {
+                // Generate mock data with some variation
+                const baseValue = 4.5; // tonnes
+                const variation = (Math.random() - 0.5) * 1.5; // +/- 75% variation
+                mockData.push(Math.max(0, baseValue + variation));
+            }
+            
+            analyticsLineChart = new Chart(lineCtx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'CO₂ Emissions (tonnes)',
+                        data: mockData,
+                        borderColor: '#22c55e',
+                        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                        borderWidth: 3,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointBorderColor: '#22c55e',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value + 't';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Analytics Bar Chart
+            const barCtx = document.getElementById('analyticsBarChart').getContext('2d');
+            analyticsBarChart = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Transport', 'Electricity', 'Food', 'Waste'],
+                    datasets: [{
+                        label: 'Emissions (kg CO₂)',
+                        data: [2000, 1500, 1800, 600],
+                        backgroundColor: [
+                            '#22c55e',
+                            '#16a34a',
+                            '#15803d',
+                            '#166534'
+                        ],
+                        borderWidth: 0,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Analytics Doughnut Chart
+            const doughnutCtx = document.getElementById('analyticsDoughnutChart').getContext('2d');
+            analyticsDoughnutChart = new Chart(doughnutCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Credits Purchased', 'Remaining Emissions'],
+                    datasets: [{
+                        data: [150, 80],
+                        backgroundColor: [
+                            '#22c55e',
+                            '#ef4444'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                boxWidth: 12,
+                                padding: 15,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Update KPIs
+            document.getElementById('yearlyEmissions').textContent = '5.40';
+            document.getElementById('offsetCredits').textContent = '150';
+            document.getElementById('neutralityPercentage').textContent = '65%';
+        }
+
+        function saveCalculation(data) {
+            let history = JSON.parse(localStorage.getItem('carbonCalculationHistory')) || [];
+            history.push(data);
+            localStorage.setItem('carbonCalculationHistory', JSON.stringify(history));
+        }
+
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('carbonCalculationHistory')) || [];
+            
+            if (history.length === 0) {
+                dashboardHistoryTableBody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-gray-500">No calculation history available</td></tr>';
+                historyTableBody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-gray-500">No calculation history available</td></tr>';
+                return;
+            }
+            
+            // Show only the last 3 calculations for dashboard
+            const recentHistory = history.slice(-3).reverse();
+            
+            dashboardHistoryTableBody.innerHTML = '';
+            
+            recentHistory.forEach(item => {
+                const date = new Date(item.timestamp).toLocaleDateString();
+                const totalEmissionsTonnes = item.emissions.total / kgToTonnes;
+                
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50 transition duration-150';
+                row.innerHTML = `
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${date}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-dark">${totalEmissionsTonnes.toFixed(2)}t</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${item.carbonCredits.toFixed(2)}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                            Calculated
+                        </span>
+                    </td>
+                `;
+                
+                dashboardHistoryTableBody.appendChild(row);
+            });
+            
+            // Show all history for history section with sorting
+            renderHistoryTable(history);
+        }
+
+        function renderHistoryTable(history) {
+            // Sort history based on current sort state
+            const sortedHistory = [...history].sort((a, b) => {
+                let valA, valB;
+                
+                switch(currentSort.column) {
+                    case 'date':
+                        valA = new Date(a.timestamp);
+                        valB = new Date(b.timestamp);
+                        break;
+                    case 'emissions':
+                        valA = a.emissions.total;
+                        valB = b.emissions.total;
+                        break;
+                    case 'credits':
+                        valA = a.carbonCredits;
+                        valB = b.carbonCredits;
+                        break;
+                    default:
+                        valA = new Date(a.timestamp);
+                        valB = new Date(b.timestamp);
+                }
+                
+                if (valA < valB) return currentSort.direction === 'asc' ? -1 : 1;
+                if (valA > valB) return currentSort.direction === 'asc' ? 1 : -1;
+                return 0;
+            });
+            
+            historyTableBody.innerHTML = '';
+            
+            if (sortedHistory.length === 0) {
+                historyTableBody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-gray-500">No calculation history available</td></tr>';
+                return;
+            }
+            
+            sortedHistory.forEach(item => {
+                const date = new Date(item.timestamp).toLocaleDateString();
+                const totalEmissionsTonnes = item.emissions.total / kgToTonnes;
+                
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50 transition duration-150';
+                row.innerHTML = `
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${date}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-dark">${totalEmissionsTonnes.toFixed(2)} tonnes</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${item.carbonCredits.toFixed(2)}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${item.creditsPurchased || 0}</td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                            Calculated
+                        </span>
+                    </td>
+                `;
+                
+                historyTableBody.appendChild(row);
+            });
+        }
+
+        function sortHistoryTable(column) {
+            // Update sort direction
+            if (currentSort.column === column) {
+                currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort.column = column;
+                currentSort.direction = 'desc';
+            }
+            
+            // Reload history to apply sorting
+            loadHistory();
+        }
+
+        function exportHistoryAsJson() {
+            const history = JSON.parse(localStorage.getItem('carbonCalculationHistory')) || [];
+            const dataStr = JSON.stringify(history, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `carbon-calculator-history-${new Date().toISOString().slice(0,10)}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showToast('History exported as JSON successfully!');
+        }
+
+        function exportHistoryAsCsv() {
+            const history = JSON.parse(localStorage.getItem('carbonCalculationHistory')) || [];
+            
+            if (history.length === 0) {
+                showToast('No history to export');
+                return;
+            }
+            
+            // Create CSV content
+            let csvContent = "Date,Transport (miles),Electricity (kWh),Food (meals),Waste (kg),Total Emissions (kg),Carbon Credits Needed\n";
+            
+            history.forEach(item => {
+                const date = new Date(item.timestamp).toLocaleDateString();
+                csvContent += `"${date}",${item.inputs.transport},${item.inputs.electricity},${item.inputs.food},${item.inputs.waste},${item.emissions.total.toFixed(2)},${item.carbonCredits.toFixed(2)}\n`;
+            });
+            
+            const dataUri = 'data:text/csv;charset=utf-8,'+ encodeURIComponent(csvContent);
+            
+            const exportFileDefaultName = `carbon-calculator-history-${new Date().toISOString().slice(0,10)}.csv`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showToast('History exported as CSV successfully!');
+        }
+
+        function loadSettings() {
+            // Load user data into settings form
+            const userData = JSON.parse(localStorage.getItem('carbonUserData')) || {};
+            document.getElementById('settingsName').value = userData.name || '';
+            document.getElementById('settingsEmail').value = userData.email || '';
+            
+            // Load app preferences
+            const appPreferences = JSON.parse(localStorage.getItem('appPreferences')) || {
+                theme: 'light',
+                units: 'metric',
+                creditPrice: 10.00
+            };
+            
+            // Set theme toggle
+            document.getElementById('themeToggle').checked = appPreferences.theme === 'dark';
+            
+            // Set units
+            document.querySelectorAll(`input[name="units"][value="${appPreferences.units}"]`).forEach(radio => {
+                radio.checked = true;
+            });
+            
+            // Set credit price
+            document.getElementById('creditPrice').value = appPreferences.creditPrice;
+        }
+
+        function saveSettings() {
+            // Save user data
+            const userData = JSON.parse(localStorage.getItem('carbonUserData')) || {};
+            userData.name = document.getElementById('settingsName').value;
+            userData.email = document.getElementById('settingsEmail').value;
+            localStorage.setItem('carbonUserData', JSON.stringify(userData));
+            
+            // Save app preferences
+            const appPreferences = {
+                theme: document.getElementById('themeToggle').checked ? 'dark' : 'light',
+                units: document.querySelector('input[name="units"]:checked').value,
+                creditPrice: parseFloat(document.getElementById('creditPrice').value) || 10.00
+            };
+            
+            localStorage.setItem('appPreferences', JSON.stringify(appPreferences));
+            
+            // Update sidebar name
+            sidebarUserName.textContent = userData.name;
+            
+            showToast('Settings saved successfully!');
+        }
+
+        function showToast(message) {
+            toastMessage.textContent = message;
+            toast.classList.remove('hidden');
+            
+            // Animate toast entrance
+            setTimeout(() => {
+                toast.classList.add('opacity-100', 'translate-x-0');
+            }, 10);
+            
+            // Auto hide toast after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-x-0');
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 300);
+            }, 3000);
+        }
+
+        // Add event listener to calculator button in sidebar
+        document.querySelector('aside nav ul li:nth-child(2) a').addEventListener('click', function(e) {
+            e.preventDefault();
+            calculatorModal.classList.remove('hidden');
+            
+            // Animate modal entrance
+            setTimeout(() => {
+                calculatorModalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        });
+    </script>
+</body>
+</html>
